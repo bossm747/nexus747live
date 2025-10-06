@@ -1,0 +1,935 @@
+# Product Requirements Document (PRD)
+
+## Team Pachinko Transaction Management System
+
+**Version:** 1.0  
+**Date:** October 6, 2025  
+**Client:** Team Pachinko - 747 Online Casino  
+**Prepared By:** Development Team
+
+-----
+
+## 1. Executive Summary
+
+### 1.1 Product Overview
+
+The Team Pachinko Transaction Management System is an automated platform designed to streamline and secure the process of player chip top-ups and withdrawals for 747 Online Casino. The system replaces manual screenshot-based verification with automated payment processing and casino account integration.
+
+### 1.2 Problem Statement
+
+**Current Pain Points:**
+
+- Manual processing of transaction requests is time-consuming
+- Screenshot verification is prone to fraud and errors
+- Lack of real-time transaction tracking
+- No centralized system for transaction history
+- High operational overhead for agents
+- Delayed processing times affecting player experience
+
+### 1.3 Solution
+
+A web-based automated transaction system that:
+
+- Integrates with NexusPay payment gateway for secure payments
+- Automates 747 Casino agent dashboard interactions via browser automation
+- Provides real-time transaction status updates
+- Maintains comprehensive transaction history
+- Reduces processing time from 15-30 minutes to 2-5 minutes
+
+-----
+
+## 2. Business Objectives
+
+### 2.1 Primary Goals
+
+1. **Increase Transaction Processing Speed** - Reduce average processing time by 80%
+1. **Enhance Security** - Eliminate screenshot fraud and manual errors
+1. **Improve Player Experience** - Provide real-time status updates and 24/7 availability
+1. **Reduce Operational Costs** - Minimize manual agent intervention
+1. **Scale Operations** - Support 10x transaction volume without proportional staff increase
+
+### 2.2 Success Metrics
+
+- **Transaction Processing Time:** < 5 minutes (Target: 2 minutes)
+- **System Uptime:** 99.5% availability
+- **Transaction Success Rate:** > 95%
+- **Fraud Prevention:** 100% reduction in screenshot-based fraud
+- **User Adoption:** 80% of Team Pachinko players within 3 months
+
+-----
+
+## 3. User Personas
+
+### 3.1 Primary Persona: Casino Player
+
+- **Name:** Juan dela Cruz
+- **Age:** 25-45
+- **Tech Savvy:** Moderate
+- **Needs:** Fast deposits, secure withdrawals, transaction transparency
+- **Pain Points:** Long wait times, manual verification delays
+- **Goals:** Quick access to funds, reliable service
+
+### 3.2 Secondary Persona: Team Pachinko Agent
+
+- **Name:** Maria Santos
+- **Role:** Transaction Processor
+- **Needs:** Automated workflow, exception handling tools
+- **Pain Points:** Manual data entry, verification bottlenecks
+- **Goals:** Process more transactions, reduce errors
+
+### 3.3 Tertiary Persona: Admin/Manager
+
+- **Name:** Roberto Gonzales
+- **Role:** Operations Manager
+- **Needs:** Analytics, oversight, compliance monitoring
+- **Goals:** Operational efficiency, risk management
+
+-----
+
+## 4. Functional Requirements
+
+### 4.1 User Authentication & Registration
+
+#### 4.1.1 Registration Flow
+
+**Must Have:**
+
+- Registration restricted to existing 747 Casino players only
+- Verification against 747 Casino database
+- Required fields:
+  - 747 Casino username (verified)
+  - Email address (verified via OTP)
+  - Mobile number (verified via SMS OTP)
+  - Password (minimum 8 characters, must include uppercase, lowercase, number)
+- Terms of service acceptance
+- Account approval workflow
+
+**Should Have:**
+
+- Two-factor authentication (2FA) option
+- Biometric login support (fingerprint/face ID)
+- Social media login integration
+
+**Nice to Have:**
+
+- Video KYC verification for high-limit accounts
+- Referral code system
+
+#### 4.1.2 Login & Security
+
+**Must Have:**
+
+- Secure login with username/password
+- Session management (auto-logout after 30 minutes inactivity)
+- Failed login attempt tracking (lockout after 5 attempts)
+- Password reset via email/SMS
+
+**Should Have:**
+
+- Remember device option
+- Login notification alerts
+- Multi-device support with session management
+
+### 4.2 Top-Up (Deposit) Functionality
+
+#### 4.2.1 Initiate Top-Up
+
+**Must Have:**
+
+- Display current 747 Casino username (read-only)
+- Amount input field
+  - Minimum: ₱100
+  - Maximum: ₱50,000 per transaction
+  - Daily limit: ₱200,000
+- Quick amount buttons (₱500, ₱1000, ₱2000, ₱5000)
+- Payment method selection:
+  - GCash (via NexusPay)
+  - Maya (via NexusPay)
+  - Bank Transfer (via NexusPay)
+  - NexusPay Wallet
+- Real-time fee calculation display
+- Terms and conditions checkbox
+
+**Should Have:**
+
+- Saved payment methods
+- Promotional bonus display
+- Payment method recommendations based on history
+
+#### 4.2.2 Payment Processing
+
+**Must Have:**
+
+- Integration with NexusPay API for payment processing
+- Secure payment gateway redirect
+- Real-time payment status updates
+- Webhook handling for payment confirmation
+- Transaction reference generation
+- Payment timeout handling (15 minutes)
+
+**Should Have:**
+
+- Multiple payment retry options
+- Payment method switching without losing transaction
+- QR code payment support
+
+#### 4.2.3 Casino Account Crediting
+
+**Must Have:**
+
+- Browser automation to 747 agent dashboard
+- Automated login to agent account
+- Navigate to deposit function
+- Input player username and amount
+- Submit deposit request
+- Capture confirmation/receipt
+- Error handling and retry logic
+- Fallback to manual processing if automation fails
+
+**Should Have:**
+
+- Multiple agent account rotation for load balancing
+- Automation health monitoring
+- Screenshot capture for audit trail
+
+#### 4.2.4 Confirmation & Notification
+
+**Must Have:**
+
+- Real-time transaction status page
+- Success confirmation display
+- Email notification with transaction details
+- SMS notification
+- Updated balance display
+- Transaction receipt download (PDF)
+
+**Should Have:**
+
+- Push notifications (web/mobile)
+- In-app notification center
+- Transaction timeline view
+
+### 4.3 Withdrawal Functionality
+
+#### 4.3.1 Initiate Withdrawal
+
+**Must Have:**
+
+- Display current 747 Casino balance (fetched via automation)
+- Amount input field
+  - Minimum: ₱500
+  - Maximum: ₱100,000 per transaction
+  - Daily limit: ₱300,000
+- Withdrawal method selection:
+  - GCash
+  - Maya
+  - Bank Transfer
+- Recipient account details input
+- Account name verification
+- Withdrawal fee display
+- Security verification (password re-entry or 2FA)
+
+**Should Have:**
+
+- Saved withdrawal accounts
+- Withdrawal limit display
+- Estimated processing time display
+- Same-day withdrawal scheduling
+
+#### 4.3.2 Casino Account Deduction
+
+**Must Have:**
+
+- Browser automation to 747 agent dashboard
+- Verify available balance
+- Navigate to withdrawal function
+- Input player username and amount
+- Submit withdrawal request
+- Capture confirmation
+- Balance verification after deduction
+
+**Should Have:**
+
+- Insufficient balance handling
+- Bonus wagering requirement check
+- Active bet verification
+
+#### 4.3.3 Fund Disbursement
+
+**Must Have:**
+
+- Integration with NexusPay disbursement API
+- Automated fund transfer to player account
+- Transaction reference tracking
+- Disbursement status monitoring
+- Failed disbursement handling and retry
+
+**Should Have:**
+
+- Batch disbursement for efficiency
+- Multiple disbursement channel support
+- Real-time bank account validation
+
+#### 4.3.4 Confirmation & Notification
+
+**Must Have:**
+
+- Withdrawal confirmation display
+- Email notification
+- SMS notification
+- Transaction receipt
+- Updated balance display
+
+**Should Have:**
+
+- Estimated arrival time
+- Tracking number for bank transfers
+- Proof of payment document
+
+### 4.4 Transaction Management
+
+#### 4.4.1 Transaction History
+
+**Must Have:**
+
+- Paginated list of all transactions
+- Filters:
+  - Transaction type (top-up/withdrawal)
+  - Status (pending/completed/failed)
+  - Date range
+  - Amount range
+- Search by transaction ID
+- Transaction details view
+- Export to CSV/PDF
+
+**Should Have:**
+
+- Advanced filtering options
+- Sorting by multiple columns
+- Transaction analytics dashboard
+- Spending patterns visualization
+
+#### 4.4.2 Transaction Details
+
+**Must Have:**
+
+- Transaction ID
+- Date and time
+- Type (top-up/withdrawal)
+- Amount
+- Status
+- Payment/withdrawal method
+- Reference numbers
+- Fees breakdown
+- Supporting documents/receipts
+
+**Should Have:**
+
+- Transaction timeline/tracking
+- Related transactions
+- Dispute/support ticket link
+
+#### 4.4.3 Transaction Status Types
+
+1. **Pending** - Transaction initiated, awaiting payment
+1. **Processing** - Payment received, casino crediting in progress
+1. **Completed** - Successfully processed
+1. **Failed** - Transaction failed (with reason)
+1. **Cancelled** - User cancelled
+1. **Refunded** - Amount refunded
+
+### 4.5 Dashboard & Analytics
+
+#### 4.5.1 User Dashboard
+
+**Must Have:**
+
+- Current balance display
+- Quick action buttons (top-up/withdraw)
+- Recent transactions (last 5)
+- Transaction statistics:
+  - Total top-ups this month
+  - Total withdrawals this month
+  - Pending transactions count
+- Account status indicator
+
+**Should Have:**
+
+- Transaction trends graph
+- Monthly spending chart
+- Cashback/rewards display
+- Personalized recommendations
+
+### 4.6 Admin Panel
+
+#### 4.6.1 Transaction Management
+
+**Must Have:**
+
+- All transactions dashboard
+- Real-time monitoring
+- Manual intervention tools
+- Transaction approval/rejection
+- Refund processing
+- User lookup
+- System health status
+
+**Should Have:**
+
+- Automated alerts for failed transactions
+- Bulk operations
+- Transaction dispute resolution tools
+- Audit log viewer
+
+#### 4.6.2 User Management
+
+**Must Have:**
+
+- User list and search
+- User details view
+- Account status management (active/suspended/banned)
+- Transaction limits configuration
+- Manual balance adjustment (with approval)
+
+**Should Have:**
+
+- User segmentation
+- Risk scoring
+- Communication tools
+- User activity logs
+
+#### 4.6.3 Reporting & Analytics
+
+**Must Have:**
+
+- Transaction volume reports
+- Revenue reports
+- Success rate metrics
+- Processing time analytics
+- Error rate tracking
+- Daily/weekly/monthly summaries
+- Export capabilities
+
+**Should Have:**
+
+- Custom report builder
+- Scheduled report delivery
+- Real-time dashboards
+- Predictive analytics
+- Anomaly detection
+
+#### 4.6.4 System Configuration
+
+**Must Have:**
+
+- Payment method configuration
+- Transaction limits management
+- Fee structure setup
+- Agent account management (for automation)
+- Notification templates
+- System maintenance mode
+
+**Should Have:**
+
+- A/B testing configuration
+- Feature flags
+- Integration settings
+- Webhook configuration
+
+-----
+
+## 5. Non-Functional Requirements
+
+### 5.1 Performance
+
+- **Page Load Time:** < 2 seconds
+- **API Response Time:** < 500ms (95th percentile)
+- **Transaction Processing:** < 5 minutes end-to-end
+- **Concurrent Users:** Support 500+ simultaneous users
+- **Database Query Time:** < 100ms
+
+### 5.2 Security
+
+- **Data Encryption:**
+  - TLS 1.3 for data in transit
+  - AES-256 for data at rest
+- **Authentication:** JWT with refresh tokens
+- **Password Storage:** Bcrypt hashing (cost factor 12)
+- **API Security:** Rate limiting, CORS policies
+- **PCI DSS Compliance:** Required for payment processing
+- **Audit Logging:** All financial transactions logged
+- **Input Validation:** Server-side validation for all inputs
+- **SQL Injection Prevention:** Parameterized queries
+- **XSS Prevention:** Content Security Policy headers
+
+### 5.3 Scalability
+
+- **Horizontal Scaling:** Auto-scaling based on load
+- **Database:** Sharding strategy for growth
+- **Caching:** Redis for session and frequently accessed data
+- **CDN:** Static asset delivery
+- **Queue System:** For asynchronous transaction processing
+
+### 5.4 Reliability
+
+- **Uptime SLA:** 99.5% (max 3.65 hours downtime/month)
+- **Backup:** Daily automated backups, 30-day retention
+- **Disaster Recovery:** RTO < 4 hours, RPO < 1 hour
+- **Redundancy:** Multi-zone deployment
+- **Monitoring:** 24/7 system monitoring with alerting
+
+### 5.5 Usability
+
+- **Responsive Design:** Mobile-first approach
+- **Browser Support:** Chrome, Firefox, Safari, Edge (latest 2 versions)
+- **Mobile Apps:** Progressive Web App (PWA)
+- **Accessibility:** WCAG 2.1 Level AA compliance
+- **Language:** English and Filipino support
+- **Loading States:** Clear feedback for all operations
+
+### 5.6 Maintainability
+
+- **Code Quality:** Linting, testing (80% coverage)
+- **Documentation:** API docs, system architecture docs
+- **Version Control:** Git with branching strategy
+- **CI/CD:** Automated testing and deployment
+- **Logging:** Centralized logging system
+- **Monitoring:** Application Performance Monitoring (APM)
+
+-----
+
+## 6. Technical Architecture
+
+### 6.1 System Components
+
+#### Frontend
+
+- **Technology:** React.js / Next.js
+- **UI Framework:** Tailwind CSS
+- **State Management:** Redux or Context API
+- **Mobile:** Progressive Web App (PWA)
+
+#### Backend
+
+- **Technology:** Node.js with Express.js OR Python with Django/FastAPI
+- **API:** RESTful API with OpenAPI documentation
+- **Real-time:** WebSocket for live updates
+
+#### Database
+
+- **Primary:** PostgreSQL (transactional data)
+- **Cache:** Redis (sessions, temporary data)
+- **Document Store:** MongoDB (logs, audit trails) - Optional
+
+#### Browser Automation
+
+- **Technology:** Puppeteer or Playwright
+- **Infrastructure:** Dedicated automation servers
+- **Queue:** Bull/BullMQ for job queue
+- **Monitoring:** Automation health checks
+
+#### Payment Integration
+
+- **Provider:** NexusPay
+- **Methods:** API integration + Webhooks
+- **Security:** OAuth 2.0, API keys
+
+#### Infrastructure
+
+- **Hosting:** AWS/Google Cloud/Azure
+- **Container:** Docker + Kubernetes
+- **Load Balancer:** NGINX or cloud load balancer
+- **CDN:** CloudFlare or AWS CloudFront
+
+### 6.2 Integration Points
+
+#### 6.2.1 NexusPay Integration
+
+- **Payment Initiation API**
+- **Payment Status Query API**
+- **Webhook for payment confirmation**
+- **Disbursement API**
+- **Reconciliation API**
+
+#### 6.2.2 747 Casino Integration
+
+- **Browser automation approach:**
+  - Headless browser login
+  - Session management
+  - Form interaction
+  - Data extraction
+  - Error detection and handling
+- **Fallback:** Manual processing queue
+
+### 6.3 Data Flow
+
+#### Top-Up Flow:
+
+1. User submits top-up request
+1. System validates and creates transaction record
+1. Redirect to NexusPay payment gateway
+1. User completes payment
+1. NexusPay webhook confirms payment
+1. System triggers browser automation
+1. Automation logs into 747 agent dashboard
+1. Automation submits deposit for player account
+1. Automation captures confirmation
+1. System updates transaction status
+1. User receives notification
+1. Transaction completed
+
+#### Withdrawal Flow:
+
+1. User submits withdrawal request
+1. System validates available balance
+1. Browser automation checks 747 balance
+1. Automation submits withdrawal on 747
+1. System initiates NexusPay disbursement
+1. NexusPay processes payment
+1. System receives disbursement confirmation
+1. User receives notification
+1. Transaction completed
+
+-----
+
+## 7. User Stories
+
+### 7.1 Player Stories
+
+**US-001:** As a player, I want to register an account so that I can use the automated transaction system.
+
+- **Acceptance Criteria:**
+  - Can only register with valid 747 Casino username
+  - Must verify email and mobile number
+  - Account requires approval before first use
+
+**US-002:** As a player, I want to top up my casino chips quickly so that I can start playing immediately.
+
+- **Acceptance Criteria:**
+  - Can complete top-up in under 5 minutes
+  - Receive real-time status updates
+  - Get email and SMS confirmation
+
+**US-003:** As a player, I want to withdraw my winnings securely so that I can access my funds.
+
+- **Acceptance Criteria:**
+  - Can specify withdrawal amount and method
+  - Receive funds within stated timeframe
+  - Get confirmation of withdrawal processing
+
+**US-004:** As a player, I want to view my transaction history so that I can track my spending.
+
+- **Acceptance Criteria:**
+  - Can filter and search transactions
+  - Can export transaction history
+  - Can view detailed transaction information
+
+**US-005:** As a player, I want to receive notifications about my transactions so that I stay informed.
+
+- **Acceptance Criteria:**
+  - Receive email notifications for all transactions
+  - Receive SMS for high-value transactions
+  - Can configure notification preferences
+
+### 7.2 Admin Stories
+
+**US-101:** As an admin, I want to monitor all transactions in real-time so that I can ensure system integrity.
+
+- **Acceptance Criteria:**
+  - Dashboard shows live transaction feed
+  - Can filter and search transactions
+  - Receive alerts for anomalies
+
+**US-102:** As an admin, I want to manually process failed transactions so that players don’t lose funds.
+
+- **Acceptance Criteria:**
+  - Can view failed transaction details
+  - Can retry or manually complete transactions
+  - Can issue refunds when necessary
+
+**US-103:** As an admin, I want to generate reports so that I can analyze business performance.
+
+- **Acceptance Criteria:**
+  - Can generate custom date range reports
+  - Reports include key metrics
+  - Can export reports in multiple formats
+
+-----
+
+## 8. API Specifications
+
+### 8.1 Core Endpoints
+
+#### Authentication
+
+```
+POST /api/v1/auth/register
+POST /api/v1/auth/login
+POST /api/v1/auth/logout
+POST /api/v1/auth/refresh-token
+POST /api/v1/auth/forgot-password
+POST /api/v1/auth/reset-password
+POST /api/v1/auth/verify-email
+POST /api/v1/auth/verify-mobile
+```
+
+#### User Management
+
+```
+GET /api/v1/users/profile
+PUT /api/v1/users/profile
+GET /api/v1/users/balance
+POST /api/v1/users/change-password
+```
+
+#### Transactions
+
+```
+POST /api/v1/transactions/topup/initiate
+GET /api/v1/transactions/:id
+GET /api/v1/transactions/history
+POST /api/v1/transactions/withdraw/initiate
+GET /api/v1/transactions/withdraw/:id/status
+POST /api/v1/transactions/:id/cancel
+```
+
+#### Payments (Internal - NexusPay Integration)
+
+```
+POST /api/v1/payments/process
+POST /api/v1/payments/webhook
+GET /api/v1/payments/:id/status
+POST /api/v1/payments/refund
+```
+
+#### Admin
+
+```
+GET /api/v1/admin/transactions
+PUT /api/v1/admin/transactions/:id/status
+GET /api/v1/admin/users
+PUT /api/v1/admin/users/:id/status
+GET /api/v1/admin/reports
+GET /api/v1/admin/analytics
+```
+
+-----
+
+## 9. Risk Assessment
+
+### 9.1 Technical Risks
+
+|Risk                        |Probability|Impact  |Mitigation                                                                |
+|----------------------------|-----------|--------|--------------------------------------------------------------------------|
+|Browser automation failures |High       |High    |Implement robust error handling, fallback to manual processing, monitoring|
+|NexusPay API downtime       |Medium     |High    |Implement retry logic, queue system, multiple payment gateways            |
+|747 Casino dashboard changes|Medium     |Medium  |Regular automation testing, quick update process, manual fallback         |
+|Security breaches           |Low        |Critical|Penetration testing, security audits, encryption, monitoring              |
+|Database performance issues |Medium     |High    |Query optimization, caching, read replicas, sharding strategy             |
+
+### 9.2 Business Risks
+
+|Risk                            |Probability|Impact  |Mitigation                                              |
+|--------------------------------|-----------|--------|--------------------------------------------------------|
+|Low user adoption               |Medium     |High    |User education, incentives, superior UX                 |
+|Regulatory compliance issues    |Low        |Critical|Legal consultation, compliance monitoring               |
+|Transaction fraud               |Medium     |High    |Fraud detection system, transaction limits, verification|
+|Competition from other platforms|Medium     |Medium  |Continuous improvement, unique features                 |
+
+-----
+
+## 10. Compliance & Legal
+
+### 10.1 Regulatory Requirements
+
+- **AML (Anti-Money Laundering):** Transaction monitoring and reporting
+- **KYC (Know Your Customer):** User verification procedures
+- **Data Privacy:** GDPR/local data protection compliance
+- **Gaming Regulations:** Compliance with local casino gaming laws
+- **Financial Regulations:** Payment processing compliance
+
+### 10.2 Terms of Service
+
+- User agreement required at registration
+- Transaction limits and fees disclosure
+- Dispute resolution process
+- Liability limitations
+- Service availability disclaimer
+
+### 10.3 Privacy Policy
+
+- Data collection and usage disclosure
+- Data retention policies
+- User rights (access, deletion, portability)
+- Cookie policy
+- Third-party sharing policies
+
+-----
+
+## 11. Testing Requirements
+
+### 11.1 Unit Testing
+
+- 80% code coverage minimum
+- All critical business logic functions
+- Edge case handling
+
+### 11.2 Integration Testing
+
+- NexusPay API integration
+- Browser automation flows
+- Database operations
+- Authentication flows
+
+### 11.3 End-to-End Testing
+
+- Complete top-up flow
+- Complete withdrawal flow
+- Registration and login
+- Transaction history
+
+### 11.4 Performance Testing
+
+- Load testing (500+ concurrent users)
+- Stress testing
+- Spike testing
+- Endurance testing
+
+### 11.5 Security Testing
+
+- Penetration testing
+- Vulnerability scanning
+- Authentication/authorization testing
+- SQL injection testing
+- XSS testing
+
+### 11.6 User Acceptance Testing (UAT)
+
+- Test with actual Team Pachinko players
+- Validate against business requirements
+- Gather user feedback
+- Test on various devices and browsers
+
+-----
+
+## 12. Deployment Strategy
+
+### 12.1 Deployment Phases
+
+#### Phase 1: Alpha (Week 1-2)
+
+- Internal testing
+- Core features only
+- Invite-only access
+- Bug fixing
+
+#### Phase 2: Beta (Week 3-4)
+
+- Limited user rollout (50 users)
+- All features enabled
+- Monitoring and feedback
+- Performance optimization
+
+#### Phase 3: Soft Launch (Week 5-6)
+
+- Expand to 200 users
+- Full feature set
+- Marketing to existing Team Pachinko players
+- Support team training
+
+#### Phase 4: General Availability (Week 7+)
+
+- Open to all verified Team Pachinko players
+- Full marketing campaign
+- 24/7 support
+- Continuous improvement
+
+### 12.2 Rollback Plan
+
+- Database snapshots before each deployment
+- Feature flags for quick disable
+- Automated rollback scripts
+- Incident response procedures
+
+-----
+
+## 13. Support & Maintenance
+
+### 13.1 Support Channels
+
+- In-app chat support (business hours)
+- Email support (24/7)
+- FAQ/Help Center
+- Video tutorials
+- Phone support (for high-value issues)
+
+### 13.2 Support SLAs
+
+- **Critical Issues:** 1 hour response, 4 hours resolution
+- **High Priority:** 4 hours response, 24 hours resolution
+- **Medium Priority:** 24 hours response, 3 days resolution
+- **Low Priority:** 48 hours response, 7 days resolution
+
+### 13.3 Maintenance Windows
+
+- Weekly maintenance: Sundays 2-4 AM (low traffic period)
+- Emergency maintenance: As needed with 1-hour notice
+- Scheduled updates: Monthly with 48-hour notice
+
+-----
+
+## 14. Future Enhancements (Post-MVP)
+
+### Phase 2 Features
+
+- Mobile native apps (iOS/Android)
+- Cryptocurrency payment support
+- Multi-language support (Chinese, Japanese)
+- Loyalty rewards program
+- Referral system
+- Social features (friend transfers)
+
+### Phase 3 Features
+
+- AI-powered fraud detection
+- Predictive analytics for player behavior
+- Personalized offers and promotions
+- Integration with multiple casinos
+- White-label solution for other operators
+- Advanced reporting and BI tools
+
+-----
+
+## 15. Appendix
+
+### 15.1 Glossary
+
+- **Chips:** Virtual currency used in online casino
+- **Top-Up:** Adding funds to casino account
+- **Withdrawal:** Removing funds from casino account
+- **NexusPay:** Payment gateway provider
+- **747 Casino:** Online casino platform
+- **Team Pachinko:** Casino operations team/affiliate
+
+### 15.2 References
+
+- NexusPay API Documentation
+- 747 Casino Agent Dashboard Manual
+- PCI DSS Standards
+- Local Gaming Regulations
+
+### 15.3 Document History
+
+|Version|Date       |Author          |Changes    |
+|-------|-----------|----------------|-----------|
+|1.0    |Oct 6, 2025|Development Team|Initial PRD|
+
+-----
+
+**Document Approval:**
+
+- [ ] Product Owner
+- [ ] Technical Lead
+- [ ] Team Pachinko Manager
+- [ ] Security Officer
+- [ ] Legal Counsel

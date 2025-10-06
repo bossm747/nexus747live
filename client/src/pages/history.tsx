@@ -38,8 +38,8 @@ export default function History() {
   
   const [selectedTransaction, setSelectedTransaction] = useState<string | null>(null);
   const [filters, setFilters] = useState({
-    type: "",
-    status: "",
+    type: "all",
+    status: "all",
     search: "",
     fromDate: "",
     toDate: "",
@@ -91,8 +91,8 @@ export default function History() {
 
   const resetFilters = () => {
     setFilters({
-      type: "",
-      status: "",
+      type: "all",
+      status: "all",
       search: "",
       fromDate: "",
       toDate: "",
@@ -166,7 +166,7 @@ export default function History() {
                     <SelectValue placeholder="All Types" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Types</SelectItem>
+                    <SelectItem value="all">All Types</SelectItem>
                     <SelectItem value="topup">Top Up</SelectItem>
                     <SelectItem value="withdrawal">Withdrawal</SelectItem>
                   </SelectContent>
@@ -181,7 +181,7 @@ export default function History() {
                     <SelectValue placeholder="All Statuses" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Statuses</SelectItem>
+                    <SelectItem value="all">All Statuses</SelectItem>
                     <SelectItem value="pending">Pending</SelectItem>
                     <SelectItem value="processing">Processing</SelectItem>
                     <SelectItem value="completed">Completed</SelectItem>

@@ -231,14 +231,14 @@ export default function Admin() {
     <Layout>
       <div className="min-h-screen bg-background">
         {/* Header */}
-        <header className="bg-gradient-to-r from-gray-800 to-gray-900 text-white shadow-lg">
+        <header className="bg-gradient-to-r from-primary via-primary to-secondary text-white shadow-lg">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <Shield className="text-2xl" />
                 <div>
                   <h1 className="text-xl font-bold">Admin Panel</h1>
-                  <p className="text-sm opacity-90">Transaction Management System</p>
+                  <p className="text-sm opacity-90">747.LIVE Transaction Hub</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">

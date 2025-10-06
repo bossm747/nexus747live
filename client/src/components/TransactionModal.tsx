@@ -244,7 +244,7 @@ export function TransactionModal({ transactionId, isOpen, onClose }: Transaction
         </head>
         <body>
           <div class="header">
-            <h1>Team Pachinko</h1>
+            <h1>747.LIVE</h1>
             <p>Transaction Receipt</p>
           </div>
           
@@ -299,7 +299,7 @@ export function TransactionModal({ transactionId, isOpen, onClose }: Transaction
           </div>
           
           <div class="footer">
-            <p>Team Pachinko Transaction Management System</p>
+            <p>747.LIVE Transaction Hub</p>
             <p style="margin-top: 8px;">This is an automatically generated receipt</p>
             <p style="margin-top: 4px;">Generated on ${safeGeneratedDate}</p>
           </div>

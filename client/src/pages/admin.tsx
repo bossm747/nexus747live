@@ -231,7 +231,7 @@ export default function Admin() {
     <Layout>
       <div className="min-h-screen bg-background">
         {/* Header */}
-        <header className="bg-gradient-to-r from-primary via-primary to-secondary text-white shadow-lg">
+        <header className="bg-secondary text-white shadow-lg">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">

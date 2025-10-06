@@ -15,7 +15,7 @@ import {
   LogOut, 
   Bell 
 } from "lucide-react";
-import logo747 from "@assets/747_1759723803954.png";
+import logoTeamVjlai from "@assets/IMG_6396_1759727660363.png";
 import mascot747 from "@assets/747mascot Background Removed_1759723803954.png";
 
 interface LayoutProps {
@@ -103,7 +103,7 @@ export function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen bg-background">
       {/* Mobile Header */}
-      <div className="lg:hidden bg-gradient-to-r from-primary via-primary to-secondary text-white p-4 flex items-center justify-between sticky top-0 z-40 shadow-lg">
+      <div className="lg:hidden bg-secondary text-white p-4 flex items-center justify-between sticky top-0 z-40 shadow-lg">
         <Button
           variant="ghost"
           size="sm"
@@ -113,7 +113,7 @@ export function Layout({ children }: LayoutProps) {
         >
           <Menu className="w-6 h-6" />
         </Button>
-        <img src={logo747} alt="747.LIVE" className="h-8" />
+        <img src={logoTeamVjlai} alt="Team VJLAI" className="h-10" />
         <Button
           variant="ghost"
           size="sm"
@@ -139,10 +139,10 @@ export function Layout({ children }: LayoutProps) {
             {/* Mobile menu header */}
             <div className="flex items-center justify-between mb-8">
               <div className="flex items-center">
-                <img src={logo747} alt="747.LIVE" className="h-10 mr-3" />
+                <img src={logoTeamVjlai} alt="Team VJLAI" className="h-12 mr-3" />
                 <div>
-                  <h2 className="font-display font-bold text-foreground">747.LIVE</h2>
-                  <p className="text-xs text-muted-foreground">Transaction Hub</p>
+                  <h2 className="font-display font-bold text-foreground">Team VJLAI</h2>
+                  <p className="text-xs text-muted-foreground">747 Online Casino Agents</p>
                 </div>
               </div>
               <Button
@@ -158,7 +158,7 @@ export function Layout({ children }: LayoutProps) {
             {/* User info */}
             <div className="mb-8 p-4 bg-muted rounded-lg">
               <div className="flex items-center">
-                <div className="w-12 h-12 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md">
+                <div className="w-12 h-12 bg-secondary rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md">
                   {user?.firstName?.charAt(0) || user?.email?.charAt(0) || 'U'}
                 </div>
                 <div className="ml-3 flex-1">
@@ -196,12 +196,12 @@ export function Layout({ children }: LayoutProps) {
         <aside className="hidden lg:flex flex-col w-72 bg-card border-r border-border h-screen sticky top-0">
           
           {/* Logo/Brand */}
-          <div className="p-6 border-b border-border bg-gradient-to-br from-primary/5 to-secondary/5">
+          <div className="p-6 border-b border-border bg-secondary/5">
             <div className="flex items-center">
-              <img src={logo747} alt="747.LIVE" className="h-12 mr-3" />
+              <img src={logoTeamVjlai} alt="Team VJLAI" className="h-14 mr-3" />
               <div>
-                <h2 className="font-display font-bold text-lg text-foreground">747.LIVE</h2>
-                <p className="text-xs text-muted-foreground">Transaction Hub</p>
+                <h2 className="font-display font-bold text-lg text-foreground">Team VJLAI</h2>
+                <p className="text-xs text-muted-foreground">747 Online Casino Agents</p>
               </div>
             </div>
           </div>
@@ -209,7 +209,7 @@ export function Layout({ children }: LayoutProps) {
           {/* User Info */}
           <div className="p-6 border-b border-border">
             <div className="flex items-center">
-              <div className="w-12 h-12 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md">
+              <div className="w-12 h-12 bg-secondary rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md">
                 {user?.firstName?.charAt(0) || user?.email?.charAt(0) || 'U'}
               </div>
               <div className="ml-3 flex-1">

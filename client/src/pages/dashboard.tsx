@@ -71,9 +71,9 @@ export default function Dashboard() {
         </div>
 
         {/* Balance Card */}
-        <div className="bg-gradient-to-br from-primary via-primary/90 to-destructive rounded-2xl p-8 mb-8 shadow-2xl text-white relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-32 translate-x-32"></div>
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-black/10 rounded-full translate-y-24 -translate-x-24"></div>
+        <div className="bg-gradient-to-br from-primary via-primary to-secondary rounded-2xl p-8 mb-8 shadow-2xl text-white relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-secondary/20 rounded-full -translate-y-32 translate-x-32"></div>
+          <div className="absolute bottom-0 left-0 w-48 h-48 bg-primary/30 rounded-full translate-y-24 -translate-x-24"></div>
           
           <div className="relative z-10">
             <div className="flex items-center justify-between mb-6">
@@ -91,7 +91,7 @@ export default function Dashboard() {
             <div className="grid grid-cols-2 gap-4 mt-8">
               <Link href="/topup">
                 <Button 
-                  className="bg-white text-primary hover:bg-white/90 font-semibold py-4 rounded-xl transition-all transform hover:scale-105 shadow-lg w-full"
+                  className="bg-secondary text-white hover:bg-secondary/90 font-semibold py-4 rounded-xl transition-all transform hover:scale-105 shadow-lg w-full"
                   data-testid="button-topup"
                 >
                   <PlusCircle className="w-5 h-5 mr-2" />
@@ -119,13 +119,13 @@ export default function Dashboard() {
           </h3>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border border-green-100 hover:shadow-lg transition">
+            <Card className="bg-gradient-to-br from-secondary/10 to-secondary/5 border border-secondary/20 hover:shadow-lg transition">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 bg-success/10 rounded-xl flex items-center justify-center">
-                    <CheckCircle className="w-6 h-6 text-success" />
+                  <div className="w-12 h-12 bg-secondary/10 rounded-xl flex items-center justify-center">
+                    <CheckCircle className="w-6 h-6 text-secondary" />
                   </div>
-                  <span className="text-xs font-semibold text-success bg-success/10 px-3 py-1 rounded-full">This Month</span>
+                  <span className="text-xs font-semibold text-secondary bg-secondary/10 px-3 py-1 rounded-full">This Month</span>
                 </div>
                 <h4 className="text-3xl font-display font-bold text-foreground mb-1" data-testid="text-completed-count">
                   {completedCount}
@@ -149,7 +149,7 @@ export default function Dashboard() {
               </CardContent>
             </Card>
             
-            <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 hover:shadow-lg transition">
+            <Card className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 hover:shadow-lg transition">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
@@ -200,10 +200,10 @@ export default function Dashboard() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center flex-1">
                       <div className={`w-12 h-12 rounded-xl flex items-center justify-center mr-4 ${
-                        transaction.type === 'topup' ? 'bg-success/10' : 'bg-destructive/10'
+                        transaction.type === 'topup' ? 'bg-secondary/10' : 'bg-destructive/10'
                       }`}>
                         {transaction.type === 'topup' ? (
-                          <ArrowDownCircle className="w-6 h-6 text-success" />
+                          <ArrowDownCircle className="w-6 h-6 text-secondary" />
                         ) : (
                           <ArrowUpCircle className="w-6 h-6 text-destructive" />
                         )}
@@ -225,7 +225,7 @@ export default function Dashboard() {
                     </div>
                     <div className="text-right ml-4">
                       <p className={`text-lg font-bold ${
-                        transaction.type === 'topup' ? 'text-success' : 'text-destructive'
+                        transaction.type === 'topup' ? 'text-secondary' : 'text-destructive'
                       }`}>
                         {transaction.type === 'topup' ? '+' : '-'}₱ {parseFloat(transaction.amount).toLocaleString()}
                       </p>

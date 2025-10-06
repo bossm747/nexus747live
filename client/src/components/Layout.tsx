@@ -15,7 +15,7 @@ import {
   LogOut, 
   Bell 
 } from "lucide-react";
-import logoTeamVjlai from "@assets/IMG_6396_1759727660363.png";
+import logoTeamVjlai from "@assets/teamvj_1759729668069.png";
 import mascot747 from "@assets/747mascot Background Removed_1759723803954.png";
 
 interface LayoutProps {

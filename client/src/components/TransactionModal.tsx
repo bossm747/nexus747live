@@ -103,9 +103,218 @@ export function TransactionModal({ transactionId, isOpen, onClose }: Transaction
     }
   };
 
+  const sanitizeHtml = (text: string | null | undefined): string => {
+    if (!text) return '';
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  };
+
   const handleDownloadReceipt = () => {
-    // TODO: Implement PDF generation
-    console.log("Download receipt for transaction:", transactionId);
+    if (!transaction) return;
+    
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) return;
+    
+    const isTopup = transaction.type === 'topup';
+    const typeText = isTopup ? 'Top Up' : 'Withdrawal';
+    const amountBg = isTopup ? '#dcfce7' : '#fee2e2';
+    const amountColor = isTopup ? '#16a34a' : '#dc2626';
+    const amountSign = isTopup ? '+' : '';
+    
+    const safeTransactionId = sanitizeHtml(transaction.id);
+    const safeAmount = sanitizeHtml(parseFloat(transaction.amount).toLocaleString());
+    const safeFee = sanitizeHtml(parseFloat(transaction.fee || '0').toFixed(2));
+    const safeStatus = sanitizeHtml(transaction.status);
+    const safePaymentMethod = transaction.paymentMethod ? sanitizeHtml(transaction.paymentMethod.replace('_', ' ')) : '';
+    const safeReferenceNumber = transaction.referenceNumber ? sanitizeHtml(transaction.referenceNumber) : '';
+    const safeCreatedDate = sanitizeHtml(formatDate(transaction.createdAt));
+    const safeGeneratedDate = sanitizeHtml(new Date().toLocaleString());
+    
+    const receiptHTML = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Receipt - ${safeTransactionId}</title>
+          <style>
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+            body { 
+              font-family: 'Arial', sans-serif; 
+              padding: 40px; 
+              max-width: 800px; 
+              margin: 0 auto; 
+            }
+            .header { 
+              text-align: center; 
+              border-bottom: 3px solid #DC2626; 
+              padding-bottom: 20px; 
+              margin-bottom: 30px; 
+            }
+            .header h1 { 
+              color: #DC2626; 
+              font-size: 28px; 
+              margin-bottom: 5px; 
+            }
+            .header p { color: #666; }
+            .receipt-info { 
+              background: #f8f9fa; 
+              padding: 20px; 
+              border-radius: 8px; 
+              margin-bottom: 30px; 
+            }
+            .receipt-info h2 { 
+              font-size: 18px; 
+              margin-bottom: 15px; 
+              color: #333; 
+            }
+            .info-grid { 
+              display: grid; 
+              grid-template-columns: 1fr 1fr; 
+              gap: 15px; 
+            }
+            .info-item { margin-bottom: 10px; }
+            .info-label { 
+              font-size: 12px; 
+              color: #666; 
+              text-transform: uppercase; 
+              letter-spacing: 0.5px; 
+            }
+            .info-value { 
+              font-size: 16px; 
+              font-weight: bold; 
+              color: #333; 
+              margin-top: 4px; 
+            }
+            .amount-box { 
+              background: ${amountBg}; 
+              padding: 25px; 
+              border-radius: 8px; 
+              text-align: center; 
+              margin-bottom: 30px; 
+            }
+            .amount-label { 
+              font-size: 14px; 
+              color: #666; 
+              margin-bottom: 8px; 
+            }
+            .amount-value { 
+              font-size: 36px; 
+              font-weight: bold; 
+              color: ${amountColor}; 
+            }
+            .timeline { 
+              border: 1px solid #ddd; 
+              border-radius: 8px; 
+              padding: 20px; 
+              margin-bottom: 30px; 
+            }
+            .timeline h3 { 
+              font-size: 16px; 
+              margin-bottom: 15px; 
+              color: #333; 
+            }
+            .timeline-item { 
+              padding: 10px 0; 
+              border-bottom: 1px solid #eee; 
+            }
+            .timeline-item:last-child { border-bottom: none; }
+            .timeline-status { 
+              font-weight: bold; 
+              color: #333; 
+            }
+            .timeline-date { 
+              font-size: 12px; 
+              color: #666; 
+              margin-top: 4px; 
+            }
+            .footer { 
+              text-align: center; 
+              padding-top: 30px; 
+              border-top: 2px solid #ddd; 
+              color: #666; 
+              font-size: 12px; 
+            }
+            @media print {
+              body { padding: 20px; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>Team Pachinko</h1>
+            <p>Transaction Receipt</p>
+          </div>
+          
+          <div class="receipt-info">
+            <h2>Transaction Details</h2>
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-label">Transaction ID</div>
+                <div class="info-value">${safeTransactionId}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Type</div>
+                <div class="info-value">${typeText}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Date & Time</div>
+                <div class="info-value">${safeCreatedDate}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Status</div>
+                <div class="info-value" style="text-transform: capitalize">${safeStatus}</div>
+              </div>
+              ${safePaymentMethod ? `
+                <div class="info-item">
+                  <div class="info-label">Payment Method</div>
+                  <div class="info-value" style="text-transform: capitalize">${safePaymentMethod}</div>
+                </div>
+              ` : ''}
+              ${safeReferenceNumber ? `
+                <div class="info-item">
+                  <div class="info-label">Reference Number</div>
+                  <div class="info-value">${safeReferenceNumber}</div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+          
+          <div class="amount-box">
+            <div class="amount-label">Amount</div>
+            <div class="amount-value">${amountSign}₱${safeAmount}</div>
+            <div class="amount-label" style="margin-top: 10px">Processing Fee: ₱${safeFee}</div>
+          </div>
+          
+          <div class="timeline">
+            <h3>Transaction Timeline</h3>
+            ${logs.map(log => `
+              <div class="timeline-item">
+                <div class="timeline-status">${sanitizeHtml(log.message || `Status: ${log.status}`)}</div>
+                <div class="timeline-date">${sanitizeHtml(formatDate(log.createdAt))}</div>
+              </div>
+            `).join('')}
+          </div>
+          
+          <div class="footer">
+            <p>Team Pachinko Transaction Management System</p>
+            <p style="margin-top: 8px;">This is an automatically generated receipt</p>
+            <p style="margin-top: 4px;">Generated on ${safeGeneratedDate}</p>
+          </div>
+        </body>
+      </html>
+    `;
+    
+    printWindow.document.write(receiptHTML);
+    printWindow.document.close();
+    
+    printWindow.onload = () => {
+      setTimeout(() => {
+        printWindow.print();
+      }, 250);
+    };
   };
 
   return (

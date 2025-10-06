@@ -48,6 +48,12 @@ export interface IStorage {
     pendingTransactions: number;
     totalVolume: string;
   }>;
+  getAllUsers(filters?: {
+    search?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<{ users: User[]; total: number }>;
+  updateUserAdmin(userId: string, isAdmin: boolean): Promise<User>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -260,6 +266,57 @@ export class DatabaseStorage implements IStorage {
       pendingTransactions: pendingStats?.pendingTransactions || 0,
       totalVolume: totalVolume.toFixed(2),
     };
+  }
+
+  async getAllUsers(filters?: {
+    search?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<{ users: User[]; total: number }> {
+    const conditions = [];
+    
+    if (filters?.search) {
+      conditions.push(
+        or(
+          ilike(users.email, `%${filters.search}%`),
+          ilike(users.firstName, `%${filters.search}%`),
+          ilike(users.lastName, `%${filters.search}%`),
+          ilike(users.casinoUsername, `%${filters.search}%`)
+        )
+      );
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
+    const [{ total }] = await db
+      .select({ total: count() })
+      .from(users)
+      .where(whereClause);
+
+    const allUsers = await db
+      .select()
+      .from(users)
+      .where(whereClause)
+      .orderBy(desc(users.createdAt))
+      .limit(filters?.limit || 50)
+      .offset(filters?.offset || 0);
+
+    return {
+      users: allUsers,
+      total: total || 0,
+    };
+  }
+
+  async updateUserAdmin(userId: string, isAdmin: boolean): Promise<User> {
+    const [updatedUser] = await db
+      .update(users)
+      .set({ 
+        isAdmin: isAdmin ? 'true' : 'false',
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return updatedUser;
   }
 }
 

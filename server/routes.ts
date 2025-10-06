@@ -175,6 +175,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/admin/users', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (user?.isAdmin !== 'true') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { search, limit = 50, offset = 0 } = req.query;
+      
+      const result = await storage.getAllUsers({
+        search: search as string,
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string),
+      });
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  app.put('/api/admin/users/:id/admin', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (user?.isAdmin !== 'true') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { id } = req.params;
+      const { isAdmin } = req.body;
+
+      const updatedUser = await storage.updateUserAdmin(id, isAdmin);
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating user admin status:", error);
+      res.status(400).json({ message: "Failed to update user admin status" });
+    }
+  });
+
   // Payment webhook simulation (for development)
   app.post('/api/webhooks/payment', async (req, res) => {
     try {

@@ -60,6 +60,20 @@ interface Transaction {
   updatedAt: string;
 }
 
+interface User {
+  id: string;
+  email: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  profileImageUrl: string | null;
+  casinoUsername: string | null;
+  mobileNumber: string | null;
+  balance: string;
+  isAdmin: string;
+  createdAt: Date | null;
+  updatedAt: Date | null;
+}
+
 export default function Admin() {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -73,6 +87,7 @@ export default function Admin() {
     limit: "50",
     offset: "0"
   });
+  const [userSearch, setUserSearch] = useState("");
 
   // Redirect if not admin
   if (user && user.isAdmin !== 'true') {
@@ -96,8 +111,13 @@ export default function Admin() {
     retry: false,
   });
 
-  const { data: transactionsData, isLoading: transactionsLoading } = useQuery<{ transactions: any[]; total: number }>({
+  const { data: transactionsData, isLoading: transactionsLoading } = useQuery<{ transactions: Transaction[]; total: number }>({
     queryKey: ['/api/admin/transactions', filters],
+    retry: false,
+  });
+
+  const { data: usersData, isLoading: usersLoading } = useQuery<{ users: User[]; total: number }>({
+    queryKey: ['/api/admin/users', { search: userSearch }],
     retry: false,
   });
 
@@ -133,11 +153,49 @@ export default function Admin() {
     },
   });
 
+  const updateUserAdminMutation = useMutation({
+    mutationFn: async ({ id, isAdmin }: { id: string; isAdmin: boolean }) => {
+      return await apiRequest("PUT", `/api/admin/users/${id}/admin`, { isAdmin });
+    },
+    onSuccess: () => {
+      toast({
+        title: "User Updated",
+        description: "User admin status has been updated successfully.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+    },
+    onError: (error: Error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update user",
+        variant: "destructive",
+      });
+    },
+  });
+
   const transactions = transactionsData?.transactions || [];
   const totalTransactions = transactionsData?.total || 0;
+  const users = usersData?.users || [];
+  const totalUsers = usersData?.total || 0;
 
   const handleStatusUpdate = (transactionId: string, status: string) => {
     updateStatusMutation.mutate({ id: transactionId, status });
+  };
+
+  const handleToggleAdmin = (userId: string, currentIsAdmin: string) => {
+    const newIsAdmin = currentIsAdmin !== 'true';
+    updateUserAdminMutation.mutate({ id: userId, isAdmin: newIsAdmin });
   };
 
   const getStatusBadge = (status: string) => {
@@ -571,7 +629,7 @@ export default function Admin() {
                             <p className="text-muted-foreground">No transactions found</p>
                           </div>
                         ) : (
-                          transactions.map((transaction: any) => (
+                          transactions.map((transaction: Transaction) => (
                             <div key={transaction.id} className="grid grid-cols-1 lg:grid-cols-7 gap-4 p-4 hover:bg-muted/50 transition">
                               <div>
                                 <p className="text-xs text-muted-foreground lg:hidden mb-1">Transaction ID</p>
@@ -653,10 +711,121 @@ export default function Admin() {
               <TabsContent value="users" className="mt-0">
                 <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                   <Card>
-                    <CardContent className="p-8 text-center">
-                      <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                      <h3 className="text-lg font-semibold text-foreground mb-2">User Management</h3>
-                      <p className="text-muted-foreground">User management features coming soon</p>
+                    <CardHeader>
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div>
+                          <CardTitle className="flex items-center gap-2 text-2xl text-foreground">
+                            <Users className="w-6 h-6 text-primary" />
+                            User Management
+                          </CardTitle>
+                          <p className="text-sm text-muted-foreground mt-1">
+                            Total Users: {totalUsers}
+                          </p>
+                        </div>
+                        <div className="w-full sm:w-auto flex gap-2">
+                          <Input
+                            placeholder="Search users..."
+                            value={userSearch}
+                            onChange={(e) => setUserSearch(e.target.value)}
+                            className="w-full sm:w-64"
+                            data-testid="input-user-search"
+                          />
+                          <Button variant="outline" size="icon" data-testid="button-export-users">
+                            <Download className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="p-0">
+                      {/* Table Header */}
+                      <div className="hidden lg:grid grid-cols-6 gap-4 p-4 bg-muted border-b text-sm font-semibold text-foreground">
+                        <div>User ID</div>
+                        <div>Email</div>
+                        <div>Casino Username</div>
+                        <div>Balance</div>
+                        <div>Status</div>
+                        <div>Actions</div>
+                      </div>
+
+                      {/* Table Body */}
+                      <div className="divide-y divide-border">
+                        {usersLoading ? (
+                          <div className="p-8 text-center">
+                            <div className="shimmer w-full h-8 rounded mb-4"></div>
+                            <div className="shimmer w-3/4 h-6 rounded mx-auto"></div>
+                          </div>
+                        ) : users.length === 0 ? (
+                          <div className="p-8 text-center">
+                            <UserPlus className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                            <p className="text-muted-foreground">No users found</p>
+                          </div>
+                        ) : (
+                          users.map((usr: User) => (
+                            <div key={usr.id} className="grid grid-cols-1 lg:grid-cols-6 gap-4 p-4 hover:bg-muted/50 transition">
+                              <div>
+                                <p className="text-xs text-muted-foreground lg:hidden mb-1">User ID</p>
+                                <p className="font-mono text-sm font-semibold text-primary" data-testid={`text-user-id-${usr.id}`}>
+                                  {usr.id.substring(0, 8)}...
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-xs text-muted-foreground lg:hidden mb-1">Email</p>
+                                <p className="text-sm text-foreground" data-testid={`text-email-${usr.id}`}>
+                                  {usr.email || 'N/A'}
+                                </p>
+                                {usr.firstName && usr.lastName && (
+                                  <p className="text-xs text-muted-foreground">
+                                    {usr.firstName} {usr.lastName}
+                                  </p>
+                                )}
+                              </div>
+                              <div>
+                                <p className="text-xs text-muted-foreground lg:hidden mb-1">Casino Username</p>
+                                <p className="text-sm text-foreground font-mono" data-testid={`text-casino-username-${usr.id}`}>
+                                  {usr.casinoUsername || 'Not set'}
+                                </p>
+                                {usr.mobileNumber && (
+                                  <p className="text-xs text-muted-foreground">{usr.mobileNumber}</p>
+                                )}
+                              </div>
+                              <div>
+                                <p className="text-xs text-muted-foreground lg:hidden mb-1">Balance</p>
+                                <p className="text-sm font-semibold text-foreground" data-testid={`text-balance-${usr.id}`}>
+                                  ₱{parseFloat(usr.balance || '0').toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-xs text-muted-foreground lg:hidden mb-1">Status</p>
+                                {usr.isAdmin === 'true' ? (
+                                  <Badge className="bg-purple-500/10 text-purple-600 border-purple-500/20" data-testid={`badge-admin-${usr.id}`}>
+                                    <Shield className="w-3 h-3 mr-1" />
+                                    Admin
+                                  </Badge>
+                                ) : (
+                                  <Badge variant="outline" data-testid={`badge-user-${usr.id}`}>
+                                    User
+                                  </Badge>
+                                )}
+                              </div>
+                              <div>
+                                <p className="text-xs text-muted-foreground lg:hidden mb-1">Actions</p>
+                                <div className="flex items-center gap-2">
+                                  <Button
+                                    variant={usr.isAdmin === 'true' ? "destructive" : "default"}
+                                    size="sm"
+                                    onClick={() => handleToggleAdmin(usr.id, usr.isAdmin)}
+                                    disabled={updateUserAdminMutation.isPending || usr.id === user?.id}
+                                    data-testid={`button-toggle-admin-${usr.id}`}
+                                  >
+                                    <Shield className="w-4 h-4 mr-1" />
+                                    {usr.isAdmin === 'true' ? 'Remove Admin' : 'Make Admin'}
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
                     </CardContent>
                   </Card>
                 </main>
@@ -664,12 +833,191 @@ export default function Admin() {
 
               {/* Reports Tab */}
               <TabsContent value="reports" className="mt-0">
-                <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+                  {/* Key Metrics */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <Card>
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-muted-foreground">Total Transactions</p>
+                            <p className="text-2xl font-bold text-foreground mt-1" data-testid="metric-total-transactions">
+                              {statsData?.totalTransactions || 0}
+                            </p>
+                          </div>
+                          <Activity className="w-8 h-8 text-primary opacity-50" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                    
+                    <Card>
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-muted-foreground">Completed</p>
+                            <p className="text-2xl font-bold text-green-600 mt-1" data-testid="metric-completed">
+                              {statsData?.completedTransactions || 0}
+                            </p>
+                          </div>
+                          <CheckCircle className="w-8 h-8 text-green-600 opacity-50" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                    
+                    <Card>
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-muted-foreground">Pending</p>
+                            <p className="text-2xl font-bold text-orange-600 mt-1" data-testid="metric-pending">
+                              {statsData?.pendingTransactions || 0}
+                            </p>
+                          </div>
+                          <Clock className="w-8 h-8 text-orange-600 opacity-50" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                    
+                    <Card>
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-muted-foreground">Total Volume</p>
+                            <p className="text-2xl font-bold text-foreground mt-1" data-testid="metric-total-volume">
+                              ₱{parseFloat(statsData?.totalVolume || '0').toLocaleString()}
+                            </p>
+                          </div>
+                          <DollarSign className="w-8 h-8 text-primary opacity-50" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Transaction Breakdown */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                          <TrendingUp className="w-5 h-5 text-primary" />
+                          Transaction Types
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-4">
+                          <div>
+                            <div className="flex items-center justify-between mb-2">
+                              <div className="flex items-center gap-2">
+                                <ArrowUpCircle className="w-4 h-4 text-green-600" />
+                                <span className="text-sm font-medium">Top-ups</span>
+                              </div>
+                              <span className="text-sm font-semibold" data-testid="count-topups">
+                                {transactions.filter((t: Transaction) => t.type === 'topup').length}
+                              </span>
+                            </div>
+                            <div className="w-full bg-muted rounded-full h-2">
+                              <div 
+                                className="bg-green-600 h-2 rounded-full transition-all"
+                                style={{ 
+                                  width: `${transactions.length > 0 ? (transactions.filter((t: Transaction) => t.type === 'topup').length / transactions.length) * 100 : 0}%` 
+                                }}
+                              />
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <div className="flex items-center justify-between mb-2">
+                              <div className="flex items-center gap-2">
+                                <ArrowDownCircle className="w-4 h-4 text-blue-600" />
+                                <span className="text-sm font-medium">Withdrawals</span>
+                              </div>
+                              <span className="text-sm font-semibold" data-testid="count-withdrawals">
+                                {transactions.filter((t: Transaction) => t.type === 'withdrawal').length}
+                              </span>
+                            </div>
+                            <div className="w-full bg-muted rounded-full h-2">
+                              <div 
+                                className="bg-blue-600 h-2 rounded-full transition-all"
+                                style={{ 
+                                  width: `${transactions.length > 0 ? (transactions.filter((t: Transaction) => t.type === 'withdrawal').length / transactions.length) * 100 : 0}%` 
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                          <Activity className="w-5 h-5 text-primary" />
+                          Status Distribution
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-3">
+                          {['completed', 'pending', 'processing', 'failed'].map((status) => {
+                            const count = transactions.filter((t: Transaction) => t.status === status).length;
+                            const percentage = transactions.length > 0 ? (count / transactions.length) * 100 : 0;
+                            const colors = {
+                              completed: 'bg-green-600',
+                              pending: 'bg-orange-600',
+                              processing: 'bg-blue-600',
+                              failed: 'bg-red-600',
+                            };
+                            
+                            return (
+                              <div key={status}>
+                                <div className="flex items-center justify-between mb-1">
+                                  <span className="text-sm font-medium capitalize">{status}</span>
+                                  <span className="text-sm font-semibold" data-testid={`count-status-${status}`}>{count}</span>
+                                </div>
+                                <div className="w-full bg-muted rounded-full h-2">
+                                  <div 
+                                    className={`${colors[status as keyof typeof colors]} h-2 rounded-full transition-all`}
+                                    style={{ width: `${percentage}%` }}
+                                  />
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Recent Activity */}
                   <Card>
-                    <CardContent className="p-8 text-center">
-                      <FileText className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                      <h3 className="text-lg font-semibold text-foreground mb-2">Reports & Analytics</h3>
-                      <p className="text-muted-foreground">Advanced reporting features coming soon</p>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <FileText className="w-5 h-5 text-primary" />
+                        Recent Transactions
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-3">
+                        {transactions.slice(0, 5).map((txn: Transaction) => (
+                          <div key={txn.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                            <div className="flex items-center gap-3">
+                              {txn.type === 'topup' ? (
+                                <ArrowUpCircle className="w-5 h-5 text-green-600" />
+                              ) : (
+                                <ArrowDownCircle className="w-5 h-5 text-blue-600" />
+                              )}
+                              <div>
+                                <p className="text-sm font-medium">{txn.id}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {formatDate(txn.createdAt)}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-sm font-semibold">₱{parseFloat(txn.amount).toLocaleString()}</p>
+                              {getStatusBadge(txn.status)}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     </CardContent>
                   </Card>
                 </main>
@@ -677,12 +1025,197 @@ export default function Admin() {
 
               {/* Automation Tab */}
               <TabsContent value="automation" className="mt-0">
-                <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+                  {/* Automation Status */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <Card>
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-muted-foreground">Automation Status</p>
+                            <p className="text-lg font-bold text-foreground mt-1" data-testid="automation-status">
+                              <Badge className="bg-yellow-500/10 text-yellow-600 border-yellow-500/20">
+                                <Zap className="w-3 h-3 mr-1" />
+                                Ready
+                              </Badge>
+                            </p>
+                          </div>
+                          <Bot className="w-8 h-8 text-primary opacity-50" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                    
+                    <Card>
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-muted-foreground">Pending in Queue</p>
+                            <p className="text-2xl font-bold text-foreground mt-1" data-testid="pending-queue">
+                              {transactions.filter((t: Transaction) => t.status === 'pending').length}
+                            </p>
+                          </div>
+                          <Clock className="w-8 h-8 text-orange-600 opacity-50" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                    
+                    <Card>
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-muted-foreground">Processed Today</p>
+                            <p className="text-2xl font-bold text-green-600 mt-1" data-testid="processed-today">
+                              {transactions.filter((t: Transaction) => t.status === 'completed').length}
+                            </p>
+                          </div>
+                          <Activity className="w-8 h-8 text-green-600 opacity-50" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Automation Controls */}
                   <Card>
-                    <CardContent className="p-8 text-center">
-                      <Bot className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                      <h3 className="text-lg font-semibold text-foreground mb-2">Browser Automation</h3>
-                      <p className="text-muted-foreground">Automation management and monitoring coming soon</p>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Settings className="w-5 h-5 text-primary" />
+                        Automation Controls
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
+                          <div>
+                            <p className="font-medium">747 Casino Integration</p>
+                            <p className="text-sm text-muted-foreground">Automate chip loading and unloading</p>
+                          </div>
+                          <Button variant="outline" data-testid="button-toggle-automation">
+                            <Zap className="w-4 h-4 mr-2" />
+                            Configure
+                          </Button>
+                        </div>
+                        
+                        <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
+                          <div>
+                            <p className="font-medium">Auto-Process Transactions</p>
+                            <p className="text-sm text-muted-foreground">Automatically process pending transactions</p>
+                          </div>
+                          <Button variant="outline" disabled data-testid="button-auto-process">
+                            Coming Soon
+                          </Button>
+                        </div>
+                        
+                        <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
+                          <div>
+                            <p className="font-medium">Browser Session</p>
+                            <p className="text-sm text-muted-foreground">Headless browser for automation</p>
+                          </div>
+                          <Button variant="outline" disabled data-testid="button-browser-session">
+                            Not Connected
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Automation Queue */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                          <Clock className="w-5 h-5 text-primary" />
+                          Automation Queue
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-2">
+                          {transactions.filter((t: Transaction) => t.status === 'pending').slice(0, 5).length > 0 ? (
+                            transactions.filter((t: Transaction) => t.status === 'pending').slice(0, 5).map((txn: Transaction, idx: number) => (
+                              <div key={txn.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                                <div className="flex items-center gap-3">
+                                  <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-semibold">
+                                    {idx + 1}
+                                  </span>
+                                  <div>
+                                    <p className="text-sm font-medium">{txn.id}</p>
+                                    <p className="text-xs text-muted-foreground capitalize">{txn.type}</p>
+                                  </div>
+                                </div>
+                                <div className="text-right">
+                                  <p className="text-sm font-semibold">₱{parseFloat(txn.amount).toLocaleString()}</p>
+                                  <p className="text-xs text-muted-foreground">Queued</p>
+                                </div>
+                              </div>
+                            ))
+                          ) : (
+                            <div className="text-center py-8">
+                              <CheckCircle className="w-12 h-12 text-green-600 mx-auto mb-2 opacity-50" />
+                              <p className="text-sm text-muted-foreground">No pending items in queue</p>
+                            </div>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                          <Activity className="w-5 h-5 text-primary" />
+                          Activity Log
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-2">
+                          <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
+                            <div className="w-2 h-2 rounded-full bg-green-600 mt-2"></div>
+                            <div className="flex-1">
+                              <p className="text-sm font-medium">System Ready</p>
+                              <p className="text-xs text-muted-foreground">Automation engine initialized successfully</p>
+                              <p className="text-xs text-muted-foreground mt-1">Just now</p>
+                            </div>
+                          </div>
+                          
+                          <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
+                            <div className="w-2 h-2 rounded-full bg-blue-600 mt-2"></div>
+                            <div className="flex-1">
+                              <p className="text-sm font-medium">Browser Session</p>
+                              <p className="text-xs text-muted-foreground">Waiting for 747 Casino connection</p>
+                              <p className="text-xs text-muted-foreground mt-1">2 minutes ago</p>
+                            </div>
+                          </div>
+                          
+                          <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
+                            <div className="w-2 h-2 rounded-full bg-yellow-600 mt-2"></div>
+                            <div className="flex-1">
+                              <p className="text-sm font-medium">Configuration</p>
+                              <p className="text-xs text-muted-foreground">Automation settings loaded</p>
+                              <p className="text-xs text-muted-foreground mt-1">5 minutes ago</p>
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Configuration Info */}
+                  <Card className="border-dashed">
+                    <CardContent className="p-6">
+                      <div className="flex items-start gap-4">
+                        <div className="flex items-center justify-center w-12 h-12 rounded-lg bg-blue-500/10">
+                          <Settings className="w-6 h-6 text-blue-600" />
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-foreground mb-2">Setup Required</h4>
+                          <p className="text-sm text-muted-foreground mb-3">
+                            To enable browser automation, you'll need to configure the 747 Casino integration with your agent credentials.
+                            This will allow the system to automatically process chip top-ups and withdrawals.
+                          </p>
+                          <Button variant="outline" disabled>
+                            <Settings className="w-4 h-4 mr-2" />
+                            Configure Integration
+                          </Button>
+                        </div>
+                      </div>
                     </CardContent>
                   </Card>
                 </main>

@@ -1,8 +1,8 @@
-# Team Pachinko Transaction Management System
+# Team VJLAI Transaction Management System
 
 ## Overview
 
-The Team Pachinko Transaction Management System is an automated web-based platform designed to streamline player chip top-ups and withdrawals for 747 Online Casino. The system replaces manual screenshot-based transaction processing with an automated solution that integrates payment gateways and casino dashboard automation, reducing processing times from 15-30 minutes to 2-5 minutes while enhancing security and eliminating fraud risks.
+The Team VJLAI Transaction Management System (formerly Team Pachinko) is an automated web-based platform designed to streamline player chip top-ups and withdrawals for 747 Online Casino. The system replaces manual screenshot-based transaction processing with an automated solution that integrates payment gateways and casino dashboard automation, reducing processing times from 15-30 minutes to 2-5 minutes while enhancing security and eliminating fraud risks.
 
 ## User Preferences
 

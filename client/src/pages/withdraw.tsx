@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { useLocationData } from "@/hooks/useLocationTracking";
 import { Layout } from "@/components/Layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ export default function Withdraw() {
   const [recipientAccount, setRecipientAccount] = useState("");
   const [recipientName, setRecipientName] = useState("");
   const [password, setPassword] = useState("");
+  const { getLocationAndDevice } = useLocationData();
 
   const createTransactionMutation = useMutation({
     mutationFn: async (transactionData: any) => {
@@ -54,7 +56,7 @@ export default function Withdraw() {
     },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     const withdrawAmount = parseFloat(amount);
@@ -96,6 +98,8 @@ export default function Withdraw() {
       return;
     }
 
+    const locationData = await getLocationAndDevice();
+
     createTransactionMutation.mutate({
       type: "withdrawal",
       amount: withdrawAmount.toString(),
@@ -103,6 +107,7 @@ export default function Withdraw() {
       recipientAccount,
       recipientName,
       status: "pending",
+      ...locationData,
     });
   };
 

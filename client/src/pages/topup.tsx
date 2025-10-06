@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { useLocationData } from "@/hooks/useLocationTracking";
 import { Layout } from "@/components/Layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ export default function TopUp() {
   const [amount, setAmount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("gcash");
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const { getLocationAndDevice } = useLocationData();
 
   const createTransactionMutation = useMutation({
     mutationFn: async (transactionData: any) => {
@@ -55,7 +57,7 @@ export default function TopUp() {
 
   const quickAmounts = [500, 1000, 2000, 5000];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!amount || parseFloat(amount) < 100) {
@@ -76,11 +78,14 @@ export default function TopUp() {
       return;
     }
 
+    const locationData = await getLocationAndDevice();
+
     createTransactionMutation.mutate({
       type: "topup",
       amount: parseFloat(amount).toString(),
       paymentMethod,
       status: "pending",
+      ...locationData,
     });
   };
 

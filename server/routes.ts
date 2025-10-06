@@ -2,8 +2,9 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertTransactionSchema } from "@shared/schema";
+import { insertTransactionSchema, insertLoginHistorySchema } from "@shared/schema";
 import { z } from "zod";
+import { reverseGeocode, getClientIp } from "./geocoding";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -21,13 +22,107 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Location and device tracking
+  app.post('/api/location/reverse-geocode', async (req, res) => {
+    try {
+      const { latitude, longitude } = req.body;
+      
+      if (!latitude || !longitude) {
+        return res.status(400).json({ message: "Latitude and longitude are required" });
+      }
+
+      const locationData = await reverseGeocode(
+        parseFloat(latitude),
+        parseFloat(longitude)
+      );
+
+      res.json(locationData);
+    } catch (error) {
+      console.error("Reverse geocoding error:", error);
+      res.status(500).json({ message: "Failed to reverse geocode location" });
+    }
+  });
+
+  app.post('/api/login-history', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { latitude, longitude, deviceInfo } = req.body;
+      
+      const ipAddress = getClientIp(req);
+      
+      let locationData = {
+        city: 'Unknown',
+        country: 'Unknown',
+        fullAddress: 'Location not provided',
+      };
+
+      if (latitude && longitude) {
+        locationData = await reverseGeocode(
+          parseFloat(latitude),
+          parseFloat(longitude)
+        );
+      }
+
+      const loginHistory = await storage.addLoginHistory({
+        userId,
+        latitude: latitude ? latitude.toString() : null,
+        longitude: longitude ? longitude.toString() : null,
+        city: locationData.city,
+        country: locationData.country,
+        fullAddress: locationData.fullAddress,
+        ipAddress,
+        deviceInfo: deviceInfo ? JSON.stringify(deviceInfo) : null,
+      });
+
+      res.json(loginHistory);
+    } catch (error) {
+      console.error("Error saving login history:", error);
+      res.status(500).json({ message: "Failed to save login history" });
+    }
+  });
+
+  app.get('/api/login-history', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { limit = 10 } = req.query;
+      
+      const history = await storage.getUserLoginHistory(userId, parseInt(limit as string));
+      res.json(history);
+    } catch (error) {
+      console.error("Error fetching login history:", error);
+      res.status(500).json({ message: "Failed to fetch login history" });
+    }
+  });
+
   // Transaction routes
   app.post('/api/transactions', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      const { latitude, longitude, deviceInfo, ...transactionBody } = req.body;
+      
+      const ipAddress = getClientIp(req);
+      
+      let city: string | null = null;
+      let country: string | null = null;
+
+      if (latitude && longitude) {
+        const geocoded = await reverseGeocode(
+          parseFloat(latitude),
+          parseFloat(longitude)
+        );
+        city = geocoded.city;
+        country = geocoded.country;
+      }
+
       const transactionData = insertTransactionSchema.parse({
-        ...req.body,
+        ...transactionBody,
         userId,
+        latitude: latitude ? latitude.toString() : null,
+        longitude: longitude ? longitude.toString() : null,
+        city,
+        country,
+        ipAddress,
+        deviceInfo: deviceInfo ? JSON.stringify(deviceInfo) : null,
       });
 
       const transaction = await storage.createTransaction(transactionData);

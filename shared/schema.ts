@@ -76,6 +76,12 @@ export const transactions = pgTable("transactions", {
   recipientName: varchar("recipient_name"),
   referenceNumber: varchar("reference_number"),
   notes: text("notes"),
+  latitude: decimal("latitude", { precision: 10, scale: 8 }),
+  longitude: decimal("longitude", { precision: 11, scale: 8 }),
+  city: varchar("city"),
+  country: varchar("country"),
+  ipAddress: varchar("ip_address"),
+  deviceInfo: text("device_info"),
   processedAt: timestamp("processed_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -91,9 +97,24 @@ export const transactionLogs = pgTable("transaction_logs", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Login history table for tracking user logins with location and device info
+export const loginHistory = pgTable("login_history", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  latitude: decimal("latitude", { precision: 10, scale: 8 }),
+  longitude: decimal("longitude", { precision: 11, scale: 8 }),
+  city: varchar("city"),
+  country: varchar("country"),
+  fullAddress: text("full_address"),
+  ipAddress: varchar("ip_address"),
+  deviceInfo: text("device_info"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   transactions: many(transactions),
+  loginHistory: many(loginHistory),
 }));
 
 export const transactionsRelations = relations(transactions, ({ one, many }) => ({
@@ -108,6 +129,13 @@ export const transactionLogsRelations = relations(transactionLogs, ({ one }) => 
   transaction: one(transactions, {
     fields: [transactionLogs.transactionId], 
     references: [transactions.id],
+  }),
+}));
+
+export const loginHistoryRelations = relations(loginHistory, ({ one }) => ({
+  user: one(users, {
+    fields: [loginHistory.userId],
+    references: [users.id],
   }),
 }));
 
@@ -131,3 +159,11 @@ export const insertTransactionLogSchema = createInsertSchema(transactionLogs).om
 
 export type InsertTransactionLog = z.infer<typeof insertTransactionLogSchema>;
 export type TransactionLog = typeof transactionLogs.$inferSelect;
+
+export const insertLoginHistorySchema = createInsertSchema(loginHistory).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertLoginHistory = z.infer<typeof insertLoginHistorySchema>;
+export type LoginHistory = typeof loginHistory.$inferSelect;

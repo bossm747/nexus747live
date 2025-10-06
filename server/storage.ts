@@ -2,12 +2,15 @@ import {
   users,
   transactions,
   transactionLogs,
+  loginHistory,
   type User,
   type UpsertUser,
   type Transaction,
   type InsertTransaction,
   type TransactionLog,
   type InsertTransactionLog,
+  type LoginHistory,
+  type InsertLoginHistory,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, ilike, gte, lte, count } from "drizzle-orm";
@@ -33,6 +36,10 @@ export interface IStorage {
   // Transaction logs
   addTransactionLog(log: InsertTransactionLog): Promise<TransactionLog>;
   getTransactionLogs(transactionId: string): Promise<TransactionLog[]>;
+  
+  // Login history
+  addLoginHistory(login: InsertLoginHistory): Promise<LoginHistory>;
+  getUserLoginHistory(userId: string, limit?: number): Promise<LoginHistory[]>;
   
   // Admin operations
   getAllTransactions(filters?: {
@@ -177,6 +184,23 @@ export class DatabaseStorage implements IStorage {
       .from(transactionLogs)
       .where(eq(transactionLogs.transactionId, transactionId))
       .orderBy(desc(transactionLogs.createdAt));
+  }
+
+  async addLoginHistory(login: InsertLoginHistory): Promise<LoginHistory> {
+    const [newLogin] = await db
+      .insert(loginHistory)
+      .values(login)
+      .returning();
+    return newLogin;
+  }
+
+  async getUserLoginHistory(userId: string, limit?: number): Promise<LoginHistory[]> {
+    return await db
+      .select()
+      .from(loginHistory)
+      .where(eq(loginHistory.userId, userId))
+      .orderBy(desc(loginHistory.createdAt))
+      .limit(limit || 10);
   }
 
   async getAllTransactions(filters?: {

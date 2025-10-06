@@ -5,20 +5,25 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AlertCircle, Zap, LogIn, UserPlus, ArrowLeft, Shield } from "lucide-react";
+import logo747 from "@assets/747_1759723803954.png";
+import mascot747 from "@assets/747mascot Background Removed_1759723803954.png";
 
 export default function Landing() {
   const [screen, setScreen] = useState<'login' | 'register'>('login');
 
   const LoginScreen = () => (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/5 via-background to-accent/5">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/10 via-background to-secondary/10 relative overflow-hidden">
+      <div className="absolute top-10 right-10 opacity-10 hidden lg:block">
+        <img src={mascot747} alt="" className="w-64 h-64 animate-pulse" />
+      </div>
+      <div className="w-full max-w-md relative z-10">
         <Card className="overflow-hidden border-border shadow-2xl">
-          <CardHeader className="bg-gradient-to-r from-primary to-destructive p-8 text-center">
-            <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-full mx-auto mb-4 flex items-center justify-center">
-              <Zap className="w-10 h-10 text-white" />
+          <CardHeader className="bg-gradient-to-r from-primary via-primary to-secondary p-8 text-center relative">
+            <div className="w-24 h-24 bg-white/10 backdrop-blur-sm rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg">
+              <img src={logo747} alt="747.LIVE" className="w-20 h-20" />
             </div>
-            <h1 className="text-3xl font-display font-bold text-white mb-2">Team Pachinko</h1>
-            <p className="text-white/90 text-sm">Loading Station</p>
+            <h1 className="text-3xl font-display font-bold text-white mb-2">747.LIVE</h1>
+            <p className="text-white/90 text-sm">Transaction Hub</p>
           </CardHeader>
           
           <CardContent className="p-8">
@@ -72,7 +77,7 @@ export default function Landing() {
             </form>
             
             <div className="mt-8 pt-6 border-t border-border text-center">
-              <p className="text-sm text-muted-foreground mb-2">New to Team Pachinko?</p>
+              <p className="text-sm text-muted-foreground mb-2">New to 747.LIVE?</p>
               <Button 
                 variant="ghost"
                 onClick={() => setScreen('register')}
@@ -97,10 +102,13 @@ export default function Landing() {
   );
 
   const RegisterScreen = () => (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-accent/5 via-background to-primary/5">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-secondary/10 via-background to-primary/10 relative overflow-hidden">
+      <div className="absolute bottom-10 left-10 opacity-10 hidden lg:block">
+        <img src={mascot747} alt="" className="w-48 h-48 animate-bounce" style={{ animationDuration: '3s' }} />
+      </div>
+      <div className="w-full max-w-md relative z-10">
         <Card className="overflow-hidden border-border shadow-2xl">
-          <CardHeader className="bg-gradient-to-r from-accent to-primary p-6 text-center relative">
+          <CardHeader className="bg-gradient-to-r from-secondary via-secondary to-primary p-6 text-center relative">
             <Button
               variant="ghost"
               size="sm"
@@ -110,13 +118,13 @@ export default function Landing() {
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <h1 className="text-2xl font-display font-bold text-white">Create Account</h1>
-            <p className="text-white/90 text-sm mt-1">Join Team Pachinko today</p>
+            <p className="text-white/90 text-sm mt-1">Join 747.LIVE today</p>
           </CardHeader>
           
           <CardContent className="p-8">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 flex items-start">
-              <AlertCircle className="w-5 h-5 text-blue-600 mr-3 mt-0.5 flex-shrink-0" />
-              <p className="text-sm text-blue-900">Only existing 747 Casino players can register. Your account will be verified against our database.</p>
+            <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 mb-6 flex items-start">
+              <AlertCircle className="w-5 h-5 text-primary mr-3 mt-0.5 flex-shrink-0" />
+              <p className="text-sm text-foreground">Only existing 747 Casino players can register. Your account will be verified against our database.</p>
             </div>
             
             <form className="space-y-4">

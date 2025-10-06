@@ -15,6 +15,8 @@ import {
   LogOut, 
   Bell 
 } from "lucide-react";
+import logo747 from "@assets/747_1759723803954.png";
+import mascot747 from "@assets/747mascot Background Removed_1759723803954.png";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -101,7 +103,7 @@ export function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen bg-background">
       {/* Mobile Header */}
-      <div className="lg:hidden bg-gradient-to-r from-primary to-destructive text-white p-4 flex items-center justify-between sticky top-0 z-40 shadow-lg">
+      <div className="lg:hidden bg-gradient-to-r from-primary via-primary to-secondary text-white p-4 flex items-center justify-between sticky top-0 z-40 shadow-lg">
         <Button
           variant="ghost"
           size="sm"
@@ -111,7 +113,7 @@ export function Layout({ children }: LayoutProps) {
         >
           <Menu className="w-6 h-6" />
         </Button>
-        <h1 className="text-lg font-display font-bold">Team Pachinko</h1>
+        <img src={logo747} alt="747.LIVE" className="h-8" />
         <Button
           variant="ghost"
           size="sm"
@@ -137,12 +139,10 @@ export function Layout({ children }: LayoutProps) {
             {/* Mobile menu header */}
             <div className="flex items-center justify-between mb-8">
               <div className="flex items-center">
-                <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center mr-3">
-                  <Zap className="w-6 h-6 text-white" />
-                </div>
+                <img src={logo747} alt="747.LIVE" className="h-10 mr-3" />
                 <div>
-                  <h2 className="font-display font-bold text-foreground">Team Pachinko</h2>
-                  <p className="text-xs text-muted-foreground">Loading Station</p>
+                  <h2 className="font-display font-bold text-foreground">747.LIVE</h2>
+                  <p className="text-xs text-muted-foreground">Transaction Hub</p>
                 </div>
               </div>
               <Button
@@ -158,7 +158,7 @@ export function Layout({ children }: LayoutProps) {
             {/* User info */}
             <div className="mb-8 p-4 bg-muted rounded-lg">
               <div className="flex items-center">
-                <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center text-white font-bold text-lg">
+                <div className="w-12 h-12 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md">
                   {user?.firstName?.charAt(0) || user?.email?.charAt(0) || 'U'}
                 </div>
                 <div className="ml-3 flex-1">
@@ -196,14 +196,12 @@ export function Layout({ children }: LayoutProps) {
         <aside className="hidden lg:flex flex-col w-72 bg-card border-r border-border h-screen sticky top-0">
           
           {/* Logo/Brand */}
-          <div className="p-6 border-b border-border">
+          <div className="p-6 border-b border-border bg-gradient-to-br from-primary/5 to-secondary/5">
             <div className="flex items-center">
-              <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center mr-3 shadow-lg">
-                <Zap className="w-7 h-7 text-white" />
-              </div>
+              <img src={logo747} alt="747.LIVE" className="h-12 mr-3" />
               <div>
-                <h2 className="font-display font-bold text-lg text-foreground">Team Pachinko</h2>
-                <p className="text-xs text-muted-foreground">Loading Station</p>
+                <h2 className="font-display font-bold text-lg text-foreground">747.LIVE</h2>
+                <p className="text-xs text-muted-foreground">Transaction Hub</p>
               </div>
             </div>
           </div>
@@ -211,7 +209,7 @@ export function Layout({ children }: LayoutProps) {
           {/* User Info */}
           <div className="p-6 border-b border-border">
             <div className="flex items-center">
-              <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center text-white font-bold text-lg">
+              <div className="w-12 h-12 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md">
                 {user?.firstName?.charAt(0) || user?.email?.charAt(0) || 'U'}
               </div>
               <div className="ml-3 flex-1">
